@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경영지원팀 어시스턴트</title>
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --surface: #16213e;
+    --accent: #0f3460;
+    --highlight: #e94560;
+    --highlight2: #533483;
+    --text: #eaeaea;
+    --text-muted: #8892a4;
+    --border: rgba(255,255,255,0.08);
+    --card-bg: rgba(255,255,255,0.04);
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --info: #60a5fa;
+    --font: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--primary);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    z-index: 10;
+  }
+  .sidebar-logo {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo h1 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    line-height: 1.4;
+  }
+  .sidebar-logo span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .sidebar-logo .badge {
+    display: inline-block;
+    background: var(--highlight);
+    color: #fff;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-top: 4px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .nav-section { padding: 12px 0 6px; }
+  .nav-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 0 16px 6px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .nav-item.active { color: var(--text); background: rgba(233,69,96,0.1); border-left-color: var(--highlight); }
+  .nav-item .icon { font-size: 14px; width: 16px; text-align: center; }
+  .nav-item .badge-count {
+    margin-left: auto;
+    background: var(--highlight);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .drive-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .drive-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* Main content */
+  #main {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  #topbar {
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    height: 54px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  #topbar h2 { font-size: 15px; font-weight: 600; flex: 1; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); }
+  .btn-primary { background: var(--highlight); border-color: var(--highlight); color: #fff; }
+  .btn-primary:hover { background: #d63651; }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+  #content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 14px; font-weight: 600; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* Metric cards */
+  .metric-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 700; line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .metric-up { color: var(--success); }
+  .metric-down { color: var(--danger); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; padding: 8px 12px; color: var(--text-muted); font-weight: 500; font-size: 11px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+  .badge-success { background: rgba(74,222,128,0.15); color: var(--success); }
+  .badge-warning { background: rgba(251,191,36,0.15); color: var(--warning); }
+  .badge-danger { background: rgba(248,113,113,0.15); color: var(--danger); }
+  .badge-info { background: rgba(96,165,250,0.15); color: var(--info); }
+  .badge-muted { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: block; }
+  .form-control {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-control:focus { border-color: var(--highlight); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--text); border-bottom-color: var(--highlight); }
+
+  /* AI Chat */
+  #ai-panel {
+    width: 300px;
+    min-width: 300px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    font-size: 13px;
+  }
+  #ai-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #ai-header .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--highlight); animation: pulse 1.5s infinite; }
+  #ai-header span { font-size: 13px; font-weight: 600; flex: 1; }
+  #ai-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg { display: flex; flex-direction: column; gap: 3px; }
+  .msg-role { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .msg-text {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .msg.ai .msg-text { background: rgba(233,69,96,0.08); border: 1px solid rgba(233,69,96,0.15); }
+  #ai-input-area {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #ai-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: var(--font);
+    outline: none;
+    resize: none;
+  }
+  #ai-input:focus { border-color: var(--highlight); }
+
+  /* Bar chart */
+  .bar-chart { display: flex; gap: 6px; align-items: flex-end; height: 120px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-width: 14px; cursor: pointer; }
+  .bar:hover { filter: brightness(1.2); }
+  .bar-label { font-size: 10px; color: var(--text-muted); writing-mode: horizontal-tb; }
+
+  /* Loading */
+  .loading { display: flex; gap: 4px; align-items: center; padding: 8px 0; }
+  .loading span { width: 6px; height: 6px; background: var(--highlight); border-radius: 50%; animation: bounce 0.9s infinite; }
+  .loading span:nth-child(2) { animation-delay: 0.15s; }
+  .loading span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  /* Drive status bar */
+  .drive-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(74,222,128,0.06);
+    border: 1px solid rgba(74,222,128,0.15);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .drive-bar strong { color: var(--success); }
+
+  /* Sections */
+  .section-gap { margin-bottom: 20px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: #1a1a2e;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 15px; margin-bottom: 18px; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>경영지원팀<br>어시스턴트</h1>
+    <span>Management Office AI</span><br>
+    <span class="badge">BETA</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">대시보드</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="icon">📊</span> 대시보드
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">비용 관리</div>
+    <div class="nav-item" onclick="showPage('weekly')">
+      <span class="icon">📋</span> 주간 보고서
+    </div>
+    <div class="nav-item" onclick="showPage('monthly')">
+      <span class="icon">📅</span> 월간 보고서
+    </div>
+    <div class="nav-item" onclick="showPage('card')">
+      <span class="icon">💳</span> 법인카드 관리
+      <span class="badge-count">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('expense')">
+      <span class="icon">📝</span> 지출결의서
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">세무 관리</div>
+    <div class="nav-item" onclick="showPage('tax')">
+      <span class="icon">🧾</span> 세금계산서
+    </div>
+    <div class="nav-item" onclick="showPage('receivable')">
+      <span class="icon">⚠️</span> 미수금 관리
+      <span class="badge-count">5</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">세무사 연동</div>
+    <div class="nav-item" onclick="showPage('share')">
+      <span class="icon">🔗</span> 공유 설정
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="drive-status">
+      <div class="drive-dot"></div>
+      <span>Google Drive 연동됨</span>
+    </div>
+    <div style="font-size:10px;color:var(--text-muted);margin-top:5px;">최근 동기화: 방금 전</div>
+  </div>
+</div>
+
+<!-- Main -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="page-title">대시보드</h2>
+    <button class="btn btn-sm" onclick="syncDrive()">🔄 Drive 동기화</button>
+    <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ 새 항목</button>
+  </div>
+  <div id="content">
+    <!-- pages injected here -->
+  </div>
+</div>
+
+<!-- AI Panel -->
+<div id="ai-panel">
+  <div id="ai-header">
+    <div class="ai-dot"></div>
+    <span>AI 어시스턴트</span>
+    <button class="btn btn-sm" onclick="clearChat()">초기화</button>
+  </div>
+  <div id="ai-messages">
+    <div class="msg ai">
+      <div class="msg-role">AI</div>
+      <div class="msg-text">안녕하세요! 경영지원팀 AI 어시스턴트입니다. 비용 분석, 보고서 작성, 미수금 현황 등 무엇이든 도와드릴게요. 세무사와 공유할 보고서도 자동으로 생성해드릴 수 있어요.</div>
+    </div>
+  </div>
+  <div id="ai-input-area">
+    <textarea id="ai-input" rows="2" placeholder="질문이나 요청을 입력하세요..."></textarea>
+    <button class="btn btn-primary" onclick="sendAI()" style="align-self:flex-end;padding:8px 12px;">↑</button>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3 id="modal-title">새 항목 추가</h3>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveItem()">저장 및 Drive 업로드</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA STORE (in-memory, synced to Drive via API)
+// ─────────────────────────────────────────────
+const store = {
+  corporateCards: [
+    { id:1, name:'김대리', no:'****-****-****-1234', limit:3000000, used:1850000, status:'정상', txns:[
+      {date:'2026-03-20', merchant:'스타벅스 강남점', amount:45000, category:'업무식대', status:'승인'},
+      {date:'2026-03-19', merchant:'KTX 코레일', amount:128000, category:'교통비', status:'승인'},
+      {date:'2026-03-18', merchant:'올리브영', amount:32000, category:'미분류', status:'검토필요'},
+    ]},
+    { id:2, name:'박과장', no:'****-****-****-5678', limit:5000000, used:3200000, status:'정상', txns:[
+      {date:'2026-03-20', merchant:'한정식당', amount:210000, category:'접대비', status:'승인'},
+      {date:'2026-03-17', merchant:'주차장', amount:15000, category:'교통비', status:'승인'},
+    ]},
+    { id:3, name:'이팀장', no:'****-****-****-9012', limit:10000000, used:7800000, status:'한도임박', txns:[
+      {date:'2026-03-21', merchant:'소프트웨어 라이선스', amount:450000, category:'소모품비', status:'승인'},
+      {date:'2026-03-19', merchant:'항공권', amount:890000, category:'교통비', status:'승인'},
+      {date:'2026-03-16', merchant:'카페베네', amount:28000, category:'업무식대', status:'승인'},
+    ]},
+  ],
+  expenses: [
+    {id:1, date:'2026-03-21', requester:'김대리', dept:'영업팀', amount:580000, category:'접대비', desc:'거래처 미팅 식대', status:'승인대기', files:1},
+    {id:2, date:'2026-03-20', requester:'박과장', dept:'개발팀', amount:1200000, category:'소모품비', desc:'노트북 액세서리', status:'승인완료', files:2},
+    {id:3, date:'2026-03-19', requester:'최주임', dept:'인사팀', amount:95000, category:'교통비', desc:'출장 교통비', status:'승인완료', files:1},
+    {id:4, date:'2026-03-15', requester:'이팀장', dept:'경영지원', amount:2300000, category:'교육훈련비', desc:'사내교육 강사비', status:'승인완료', files:3},
+    {id:5, date:'2026-03-10', requester:'정사원', dept:'영업팀', amount:45000, category:'기타', desc:'사무용품', status:'반려', files:0},
+  ],
+  taxInvoices: [
+    {id:1, date:'2026-03-01', client:'(주)테크솔루션', amount:5500000, tax:550000, total:6050000, status:'발행완료', paid:6050000, type:'발행'},
+    {id:2, date:'2026-03-05', client:'에이치엔씨(주)', amount:3200000, tax:320000, total:3520000, status:'발행완료', paid:0, type:'발행'},
+    {id:3, date:'2026-03-10', client:'글로벌파트너스', amount:8800000, tax:880000, total:9680000, status:'발행완료', paid:5000000, type:'발행'},
+    {id:4, date:'2026-03-12', client:'(주)디지털웍스', amount:1500000, tax:150000, total:1650000, status:'발행완료', paid:1650000, type:'발행'},
+    {id:5, date:'2026-03-18', client:'스마트로직(주)', amount:4200000, tax:420000, total:4620000, status:'발행완료', paid:0, type:'발행'},
+    {id:6, date:'2026-03-20', client:'퓨처테크', amount:2900000, tax:290000, total:3190000, status:'발행완료', paid:1000000, type:'발행'},
+  ],
+  chatHistory: []
+};
+
+// Derived stats
+function getStats() {
+  const totalExpense = store.expenses.reduce((s,e) => s + e.amount, 0);
+  const pendingExpense = store.expenses.filter(e=>e.status==='승인대기').reduce((s,e)=>s+e.amount,0);
+  const totalInvoiced = store.taxInvoices.reduce((s,t)=>s+t.total, 0);
+  const totalReceived = store.taxInvoices.reduce((s,t)=>s+t.paid, 0);
+  const receivable = totalInvoiced - totalReceived;
+  const cardUsed = store.corporateCards.reduce((s,c)=>s+c.used, 0);
+  return { totalExpense, pendingExpense, totalInvoiced, totalReceived, receivable, cardUsed };
+}
+
+// ─────────────────────────────────────────────
+// PAGE ROUTING
+// ─────────────────────────────────────────────
+let currentPage = 'dashboard';
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.getAttribute('onclick')?.includes(page));
+  });
+  const titles = {
+    dashboard: '대시보드', weekly: '주간 비용 보고서', monthly: '월간 비용 보고서',
+    card: '법인카드 관리', expense: '지출결의서 관리', tax: '세금계산서 관리',
+    receivable: '미수금 관리', share: '세무사 공유 설정'
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  const content = document.getElementById('content');
+  const pages = {
+    dashboard: renderDashboard,
+    weekly: renderWeekly,
+    monthly: renderMonthly,
+    card: renderCard,
+    expense: renderExpense,
+    tax: renderTax,
+    receivable: renderReceivable,
+    share: renderShare,
+  };
+  content.innerHTML = '';
+  if (pages[page]) content.innerHTML = pages[page]();
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────
+function renderDashboard() {
+  const s = getStats();
+  const months = ['10월','11월','12월','1월','2월','3월'];
+  const monthData = [18200000,21500000,19800000,23100000,20400000,24800000];
+  const maxVal = Math.max(...monthData);
+  const bars = months.map((m,i) => {
+    const h = Math.round((monthData[i]/maxVal)*100);
+    const color = i===5 ? 'var(--highlight)' : 'rgba(255,255,255,0.15)';
+    return `<div class="bar-col">
+      <div class="bar" style="height:${h}%;background:${color};" title="${m}: ${(monthData[i]/10000).toFixed(0)}만원"></div>
+      <div class="bar-label">${m}</div>
+    </div>`;
+  }).join('');
+
+  const unmatched = store.taxInvoices.filter(t=>t.paid < t.total).length;
+
+  return `
+  <div class="drive-bar">
+    <strong>✓</strong> Google Drive 연동 활성화 — 세무사 공유 폴더: <strong>/경영지원팀/세무자료_2026</strong>
+    &nbsp;·&nbsp; 마지막 업로드: <strong>오늘 09:14</strong>
+  </div>
+
+  <div class="grid-4 section-gap">
+    <div class="metric-card">
+      <div class="metric-label">이번 달 총 비용</div>
+      <div class="metric-value">${(s.totalExpense/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div>
+      <div class="metric-sub metric-up">▲ 8.2% vs 지난달</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">승인 대기 지출결의</div>
+      <div class="metric-value" style="color:var(--warning)">${(s.pendingExpense/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div>
+      <div class="metric-sub">${store.expenses.filter(e=>e.status==='승인대기').length}건 대기 중</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">법인카드 사용액</div>
+      <div class="metric-value">${(s.cardUsed/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div>
+      <div class="metric-sub">${store.corporateCards.length}장 운용 중</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">미수금 합계</div>
+      <div class="metric-value" style="color:var(--danger)">${(s.receivable/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div>
+      <div class="metric-sub metric-down">${unmatched}개 거래처 미결</div>
+    </div>
+  </div>
+
+  <div class="grid-2 section-gap">
+    <div class="card">
+      <div class="card-header"><span class="card-title">월별 비용 추이</span><span style="font-size:11px;color:var(--text-muted)">최근 6개월</span></div>
+      <div class="bar-chart">${bars}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">카테고리별 비용</span></div>
+      <table>
+        <thead><tr><th>카테고리</th><th>금액</th><th>비중</th></tr></thead>
+        <tbody>
+          <tr><td>접대비</td><td>8,200,000원</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:4px;width:82px;background:var(--highlight);border-radius:2px"></div>33%</div></td></tr>
+          <tr><td>교통비</td><td>5,100,000원</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:4px;width:51px;background:var(--info);border-radius:2px"></div>20%</div></td></tr>
+          <tr><td>소모품비</td><td>4,500,000원</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:4px;width:45px;background:var(--warning);border-radius:2px"></div>18%</div></td></tr>
+          <tr><td>업무식대</td><td>3,800,000원</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:4px;width:38px;background:var(--success);border-radius:2px"></div>15%</div></td></tr>
+          <tr><td>기타</td><td>3,200,000원</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:4px;width:32px;background:rgba(255,255,255,0.2);border-radius:2px"></div>13%</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">⚠️ 주요 알림</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12px">
+        <div style="padding:10px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:8px">
+          <strong style="color:var(--danger)">미수금 경고</strong><br>
+          <span style="color:var(--text-muted)">에이치엔씨(주) 세금계산서 352만원 — 발행 후 18일 미결</span>
+        </div>
+        <div style="padding:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:8px">
+          <strong style="color:var(--warning)">법인카드 한도 임박</strong><br>
+          <span style="color:var(--text-muted)">이팀장 카드 한도 대비 78% 사용 (780만원/1,000만원)</span>
+        </div>
+        <div style="padding:10px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);border-radius:8px">
+          <strong style="color:var(--info)">지출결의 승인 대기</strong><br>
+          <span style="color:var(--text-muted)">김대리 접대비 58만원 — 3일째 대기 중</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">세금계산서 수금 현황</span></div>
+      <table>
+        <thead><tr><th>거래처</th><th>발행금액</th><th>수금</th><th>잔액</th></tr></thead>
+        <tbody>
+          ${store.taxInvoices.filter(t=>t.total>t.paid).map(t=>`
+          <tr>
+            <td>${t.client}</td>
+            <td>${(t.total/10000).toFixed(0)}만원</td>
+            <td>${(t.paid/10000).toFixed(0)}만원</td>
+            <td style="color:var(--danger)">${((t.total-t.paid)/10000).toFixed(0)}만원</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// WEEKLY REPORT
+// ─────────────────────────────────────────────
+function renderWeekly() {
+  return `
+  <div class="drive-bar">
+    <strong>📁</strong> 보고서 위치: <strong>/경영지원팀/보고서/주간/2026-W12_주간비용보고서.xlsx</strong>
+    &nbsp;·&nbsp; <button class="btn btn-sm" onclick="simulateGenerate('weekly')">📊 보고서 자동 생성</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active">이번 주 (3/16~3/22)</div>
+    <div class="tab">지난 주</div>
+    <div class="tab">2주 전</div>
+  </div>
+  <div class="grid-4 section-gap">
+    <div class="metric-card"><div class="metric-label">주간 총 비용</div><div class="metric-value">624<span style="font-size:14px;color:var(--text-muted)">만원</span></div><div class="metric-sub metric-up">▲ 12% vs 전주</div></div>
+    <div class="metric-card"><div class="metric-label">법인카드 사용</div><div class="metric-value">385<span style="font-size:14px;color:var(--text-muted)">만원</span></div><div class="metric-sub">18건</div></div>
+    <div class="metric-card"><div class="metric-label">지출결의 합계</div><div class="metric-value">239<span style="font-size:14px;color:var(--text-muted)">만원</span></div><div class="metric-sub">5건 제출</div></div>
+    <div class="metric-card"><div class="metric-label">처리 완료율</div><div class="metric-value" style="color:var(--success)">80<span style="font-size:14px;color:var(--text-muted)">%</span></div><div class="metric-sub">4/5건</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">주간 비용 상세 내역</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="simulateGenerate('weekly')">⬇ Drive 저장</button>
+        <button class="btn btn-sm">📧 세무사 전달</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>날짜</th><th>사용자</th><th>부서</th><th>카테고리</th><th>내용</th><th>금액</th><th>구분</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>03/21</td><td>이팀장</td><td>경영지원</td><td>소모품비</td><td>소프트웨어 라이선스</td><td>450,000원</td><td><span class="badge badge-info">법인카드</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/21</td><td>김대리</td><td>영업팀</td><td>접대비</td><td>거래처 미팅 식대</td><td>580,000원</td><td><span class="badge badge-warning">지출결의</span></td><td><span class="badge badge-warning">대기</span></td></tr>
+        <tr><td>03/20</td><td>박과장</td><td>개발팀</td><td>접대비</td><td>한정식당</td><td>210,000원</td><td><span class="badge badge-info">법인카드</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/20</td><td>박과장</td><td>개발팀</td><td>소모품비</td><td>노트북 액세서리</td><td>1,200,000원</td><td><span class="badge badge-warning">지출결의</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/20</td><td>김대리</td><td>영업팀</td><td>업무식대</td><td>스타벅스 강남점</td><td>45,000원</td><td><span class="badge badge-info">법인카드</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/19</td><td>이팀장</td><td>경영지원</td><td>교통비</td><td>항공권</td><td>890,000원</td><td><span class="badge badge-info">법인카드</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/19</td><td>김대리</td><td>영업팀</td><td>교통비</td><td>KTX 코레일</td><td>128,000원</td><td><span class="badge badge-info">법인카드</span></td><td><span class="badge badge-success">완료</span></td></tr>
+        <tr><td>03/19</td><td>최주임</td><td>인사팀</td><td>교통비</td><td>출장 교통비</td><td>95,000원</td><td><span class="badge badge-warning">지출결의</span></td><td><span class="badge badge-success">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// MONTHLY REPORT
+// ─────────────────────────────────────────────
+function renderMonthly() {
+  return `
+  <div class="drive-bar">
+    <strong>📁</strong> 보고서 위치: <strong>/경영지원팀/보고서/월간/2026-03_월간비용보고서.xlsx</strong>
+    &nbsp;·&nbsp; <button class="btn btn-sm" onclick="simulateGenerate('monthly')">📊 월간 보고서 자동 생성</button>
+    &nbsp;·&nbsp; <button class="btn btn-sm">📧 세무사 자동 전달</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active">2026년 3월</div>
+    <div class="tab">2026년 2월</div>
+    <div class="tab">2026년 1월</div>
+  </div>
+  <div class="grid-4 section-gap">
+    <div class="metric-card"><div class="metric-label">월 총 비용</div><div class="metric-value">2,480<span style="font-size:14px;color:var(--text-muted)">만원</span></div><div class="metric-sub metric-up">▲ 8.2% vs 전월</div></div>
+    <div class="metric-card"><div class="metric-label">예산 대비</div><div class="metric-value" style="color:var(--warning)">82<span style="font-size:14px;color:var(--text-muted)">%</span></div><div class="metric-sub">예산 3,000만원</div></div>
+    <div class="metric-card"><div class="metric-label">세금계산서 발행</div><div class="metric-value">${store.taxInvoices.length}<span style="font-size:14px;color:var(--text-muted)">건</span></div><div class="metric-sub">${(store.taxInvoices.reduce((s,t)=>s+t.total,0)/10000).toFixed(0)}만원</div></div>
+    <div class="metric-card"><div class="metric-label">미수금</div><div class="metric-value" style="color:var(--danger)">${(getStats().receivable/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div><div class="metric-sub">${store.taxInvoices.filter(t=>t.paid<t.total).length}건 미결</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">부서별 비용 집계</span></div>
+      <table>
+        <thead><tr><th>부서</th><th>예산</th><th>사용</th><th>잔여</th><th>비중</th></tr></thead>
+        <tbody>
+          <tr><td>영업팀</td><td>800만원</td><td>692만원</td><td>108만원</td><td><span class="badge badge-warning">87%</span></td></tr>
+          <tr><td>개발팀</td><td>600만원</td><td>420만원</td><td>180만원</td><td><span class="badge badge-success">70%</span></td></tr>
+          <tr><td>경영지원</td><td>500만원</td><td>438만원</td><td>62만원</td><td><span class="badge badge-warning">88%</span></td></tr>
+          <tr><td>인사팀</td><td>300만원</td><td>198만원</td><td>102만원</td><td><span class="badge badge-success">66%</span></td></tr>
+          <tr><td>마케팅팀</td><td>800만원</td><td>732만원</td><td>68만원</td><td><span class="badge badge-danger">92%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">월간 세무사 전달 체크리스트</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        ${[
+          ['✅','법인카드 사용내역 Drive 업로드','완료'],
+          ['✅','지출결의서 스캔본 Drive 업로드','완료'],
+          ['✅','세금계산서 발행 목록','완료'],
+          ['⬜','미수금 현황 보고서 전달','대기'],
+          ['⬜','월간 비용 보고서 최종본 확인','대기'],
+          ['⬜','세무사 검토 후 회계처리 확인','대기'],
+        ].map(([icon,label,status])=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:6px">
+          <span>${icon}</span>
+          <span style="flex:1">${label}</span>
+          <span class="badge ${status==='완료'?'badge-success':'badge-warning'}">${status}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// CORPORATE CARD
+// ─────────────────────────────────────────────
+function renderCard() {
+  return `
+  <div class="grid-3 section-gap">
+    ${store.corporateCards.map(c=>{
+      const pct = Math.round(c.used/c.limit*100);
+      const color = pct>=80?'var(--danger)':pct>=60?'var(--warning)':'var(--success)';
+      return `
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div>
+            <div style="font-size:13px;font-weight:600">${c.name}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${c.no}</div>
+          </div>
+          <span class="badge ${c.status==='한도임박'?'badge-danger':'badge-success'}">${c.status}</span>
+        </div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:5px">
+            <span>사용액</span><span style="color:${color};font-weight:600">${pct}%</span>
+          </div>
+          <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px">
+            <div style="height:100%;width:${pct}%;background:${color};border-radius:3px;transition:width 0.5s"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:5px">
+            <span>${(c.used/10000).toFixed(0)}만원</span>
+            <span style="color:var(--text-muted)">한도 ${(c.limit/10000).toFixed(0)}만원</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">최근 거래</div>
+          ${c.txns.slice(0,2).map(t=>`
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px">
+            <span style="color:var(--text-muted)">${t.date.slice(5)} ${t.merchant.slice(0,10)}</span>
+            <span>${(t.amount/10000).toFixed(1)}만원 <span class="badge ${t.status==='검토필요'?'badge-warning':'badge-success'}" style="font-size:9px">${t.status}</span></span>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">전체 거래 내역</span>
+      <div style="display:flex;gap:8px">
+        <select class="form-control" style="width:auto;padding:5px 10px;font-size:12px">
+          <option>전체 카드</option>
+          ${store.corporateCards.map(c=>`<option>${c.name}</option>`).join('')}
+        </select>
+        <button class="btn btn-sm" onclick="simulateGenerate('card')">⬇ Drive 저장</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>날짜</th><th>카드 소지자</th><th>가맹점</th><th>카테고리</th><th>금액</th><th>상태</th></tr></thead>
+      <tbody>
+        ${store.corporateCards.flatMap(c=>c.txns.map(t=>({...t,name:c.name}))).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`
+        <tr>
+          <td>${t.date.slice(5)}</td>
+          <td>${t.name}</td>
+          <td>${t.merchant}</td>
+          <td>${t.category}</td>
+          <td>${t.amount.toLocaleString()}원</td>
+          <td><span class="badge ${t.status==='검토필요'?'badge-warning':'badge-success'}">${t.status}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// EXPENSE CLAIMS
+// ─────────────────────────────────────────────
+function renderExpense() {
+  return `
+  <div class="drive-bar">
+    <strong>📁</strong> 지출결의서 저장 위치: <strong>/경영지원팀/지출결의서/2026/03/</strong>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">지출결의서 목록</span>
+      <button class="btn btn-primary btn-sm" onclick="openExpenseModal()">+ 지출결의서 작성</button>
+    </div>
+    <table>
+      <thead><tr><th>번호</th><th>신청일</th><th>신청자</th><th>부서</th><th>카테고리</th><th>내용</th><th>금액</th><th>첨부</th><th>상태</th><th>액션</th></tr></thead>
+      <tbody>
+        ${store.expenses.map(e=>`
+        <tr>
+          <td style="color:var(--text-muted)">EX-${String(e.id).padStart(4,'0')}</td>
+          <td>${e.date.slice(5)}</td>
+          <td>${e.requester}</td>
+          <td>${e.dept}</td>
+          <td>${e.category}</td>
+          <td>${e.desc}</td>
+          <td>${e.amount.toLocaleString()}원</td>
+          <td>${e.files>0?`<span style="color:var(--info)">📎 ${e.files}</span>`:'-'}</td>
+          <td><span class="badge ${e.status==='승인완료'?'badge-success':e.status==='반려'?'badge-danger':'badge-warning'}">${e.status}</span></td>
+          <td>
+            ${e.status==='승인대기'?`<button class="btn btn-sm" style="font-size:10px" onclick="approveExpense(${e.id})">승인</button>`:
+              e.status==='승인완료'?`<button class="btn btn-sm" style="font-size:10px">Drive 확인</button>`:'-'}
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function approveExpense(id) {
+  const e = store.expenses.find(x=>x.id===id);
+  if (e) e.status='승인완료';
+  showPage('expense');
+  showNotif('✅ 승인 완료 및 Drive 업로드 완료');
+}
+
+// ─────────────────────────────────────────────
+// TAX INVOICES
+// ─────────────────────────────────────────────
+function renderTax() {
+  const total = store.taxInvoices.reduce((s,t)=>s+t.total,0);
+  const taxSum = store.taxInvoices.reduce((s,t)=>s+t.tax,0);
+  return `
+  <div class="drive-bar">
+    <strong>📁</strong> 세금계산서 Drive 위치: <strong>/경영지원팀/세무자료_2026/세금계산서/2026-03/</strong>
+    &nbsp;·&nbsp; <span style="color:var(--text-muted)">세무사 자동 공유 활성화</span>
+  </div>
+  <div class="grid-4 section-gap">
+    <div class="metric-card"><div class="metric-label">발행 건수</div><div class="metric-value">${store.taxInvoices.length}<span style="font-size:14px;color:var(--text-muted)">건</span></div></div>
+    <div class="metric-card"><div class="metric-label">공급가액 합계</div><div class="metric-value">${(store.taxInvoices.reduce((s,t)=>s+t.amount,0)/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div></div>
+    <div class="metric-card"><div class="metric-label">부가세 합계</div><div class="metric-value">${(taxSum/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div></div>
+    <div class="metric-card"><div class="metric-label">세금계산서 합계</div><div class="metric-value">${(total/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">세금계산서 발행 목록</span>
+      <button class="btn btn-primary btn-sm" onclick="openTaxModal()">+ 세금계산서 추가</button>
+    </div>
+    <table>
+      <thead><tr><th>발행일</th><th>거래처</th><th>공급가액</th><th>부가세</th><th>합계금액</th><th>수금액</th><th>미수금</th><th>상태</th></tr></thead>
+      <tbody>
+        ${store.taxInvoices.map(t=>`
+        <tr>
+          <td>${t.date.slice(5)}</td>
+          <td>${t.client}</td>
+          <td>${t.amount.toLocaleString()}원</td>
+          <td>${t.tax.toLocaleString()}원</td>
+          <td>${t.total.toLocaleString()}원</td>
+          <td style="color:var(--success)">${t.paid.toLocaleString()}원</td>
+          <td style="color:${t.total>t.paid?'var(--danger)':'var(--text-muted)'}">${(t.total-t.paid).toLocaleString()}원</td>
+          <td><span class="badge ${t.total===t.paid?'badge-success':t.paid>0?'badge-warning':'badge-danger'}">${t.total===t.paid?'완납':t.paid>0?'부분수금':'미수금'}</span></td>
+        </tr>`).join('')}
+        <tr style="border-top:1px solid var(--border);font-weight:600">
+          <td colspan="2" style="color:var(--text-muted)">합계</td>
+          <td>${store.taxInvoices.reduce((s,t)=>s+t.amount,0).toLocaleString()}원</td>
+          <td>${taxSum.toLocaleString()}원</td>
+          <td>${total.toLocaleString()}원</td>
+          <td style="color:var(--success)">${store.taxInvoices.reduce((s,t)=>s+t.paid,0).toLocaleString()}원</td>
+          <td style="color:var(--danger)">${getStats().receivable.toLocaleString()}원</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// RECEIVABLES
+// ─────────────────────────────────────────────
+function renderReceivable() {
+  const unpaid = store.taxInvoices.filter(t=>t.paid<t.total);
+  return `
+  <div class="grid-3 section-gap">
+    <div class="metric-card"><div class="metric-label">총 미수금</div><div class="metric-value" style="color:var(--danger)">${(getStats().receivable/10000).toFixed(0)}<span style="font-size:14px;color:var(--text-muted)">만원</span></div></div>
+    <div class="metric-card"><div class="metric-label">미수금 거래처 수</div><div class="metric-value">${unpaid.length}<span style="font-size:14px;color:var(--text-muted)">건</span></div></div>
+    <div class="metric-card"><div class="metric-label">평균 미수 기간</div><div class="metric-value" style="color:var(--warning)">14<span style="font-size:14px;color:var(--text-muted)">일</span></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">⚠️ 미수금 상세 현황</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="simulateGenerate('receivable')">📊 미수금 보고서 생성</button>
+        <button class="btn btn-sm">📧 독촉장 발송</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>거래처</th><th>발행일</th><th>세금계산서 금액</th><th>수금액</th><th>미수금액</th><th>경과일</th><th>위험도</th><th>액션</th></tr></thead>
+      <tbody>
+        ${unpaid.map(t=>{
+          const days = Math.floor((Date.now()-new Date(t.date))/(86400000));
+          const risk = days>30?'badge-danger':days>14?'badge-warning':'badge-info';
+          const riskLabel = days>30?'고위험':days>14?'주의':'모니터링';
+          return `
+          <tr>
+            <td><strong>${t.client}</strong></td>
+            <td>${t.date.slice(5)}</td>
+            <td>${t.total.toLocaleString()}원</td>
+            <td style="color:var(--success)">${t.paid.toLocaleString()}원</td>
+            <td style="color:var(--danger);font-weight:600">${(t.total-t.paid).toLocaleString()}원</td>
+            <td>${days}일</td>
+            <td><span class="badge ${risk}">${riskLabel}</span></td>
+            <td><button class="btn btn-sm" style="font-size:10px" onclick="recordPayment(${t.id})">수금 기록</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-header"><span class="card-title">세금계산서 발행액 vs 실수금 비교</span></div>
+    <table>
+      <thead><tr><th>거래처</th><th>발행금액</th><th>수금금액</th><th>수금률</th><th>미수금</th></tr></thead>
+      <tbody>
+        ${store.taxInvoices.map(t=>{
+          const pct = Math.round(t.paid/t.total*100);
+          const color = pct===100?'var(--success)':pct>=50?'var(--warning)':'var(--danger)';
+          return `
+          <tr>
+            <td>${t.client}</td>
+            <td>${t.total.toLocaleString()}원</td>
+            <td>${t.paid.toLocaleString()}원</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="height:4px;width:80px;background:rgba(255,255,255,0.1);border-radius:2px">
+                  <div style="height:100%;width:${pct}%;background:${color};border-radius:2px"></div>
+                </div>
+                <span style="color:${color};font-size:11px">${pct}%</span>
+              </div>
+            </td>
+            <td style="color:${t.total>t.paid?'var(--danger)':'var(--text-muted)'}">${(t.total-t.paid).toLocaleString()}원</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function recordPayment(id) {
+  const t = store.taxInvoices.find(x=>x.id===id);
+  if (t) {
+    const amt = prompt(`${t.client} 수금 금액 입력 (현재 미수: ${(t.total-t.paid).toLocaleString()}원)`);
+    if (amt && !isNaN(amt)) {
+      t.paid = Math.min(t.total, t.paid + parseInt(amt));
+      showPage('receivable');
+      showNotif('✅ 수금 기록 완료, Drive 업데이트됨');
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// SHARE SETTINGS
+// ─────────────────────────────────────────────
+function renderShare() {
+  return `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔗 세무사 Google Drive 공유 설정</span></div>
+      <div class="form-group">
+        <label class="form-label">세무사 이메일 주소</label>
+        <input class="form-control" type="email" value="taxadvisor@taxoffice.com" placeholder="세무사 이메일">
+      </div>
+      <div class="form-group">
+        <label class="form-label">공유 폴더 경로</label>
+        <input class="form-control" value="/경영지원팀/세무자료_2026" placeholder="Drive 폴더 경로">
+      </div>
+      <div class="form-group">
+        <label class="form-label">공유 권한</label>
+        <select class="form-control">
+          <option>보기 전용 (권장)</option>
+          <option>댓글 허용</option>
+          <option>편집 허용</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="showNotif('✅ 공유 설정 저장 완료')">저장</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📁 자동 업로드 항목</span></div>
+      ${[
+        ['세금계산서','발행 즉시','활성화'],
+        ['법인카드 내역','매일 09:00','활성화'],
+        ['지출결의서','승인 완료 시','활성화'],
+        ['주간 보고서','매주 월요일','활성화'],
+        ['월간 보고서','매월 1일','활성화'],
+        ['미수금 현황','매주 금요일','활성화'],
+      ].map(([name,timing,status])=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)">
+        <div style="flex:1">
+          <div style="font-size:13px">${name}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${timing} 자동 업로드</div>
+        </div>
+        <span class="badge badge-success">${status}</span>
+        <label style="cursor:pointer"><input type="checkbox" checked style="accent-color:var(--highlight)"></label>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-header"><span class="card-title">📋 공유 이력</span></div>
+    <table>
+      <thead><tr><th>일시</th><th>파일명</th><th>공유 대상</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>03/22 09:14</td><td>2026-03_법인카드내역.xlsx</td><td>taxadvisor@taxoffice.com</td><td><span class="badge badge-success">전달완료</span></td></tr>
+        <tr><td>03/21 10:00</td><td>EX-0001_지출결의서_김대리.pdf</td><td>taxadvisor@taxoffice.com</td><td><span class="badge badge-success">전달완료</span></td></tr>
+        <tr><td>03/18 09:00</td><td>세금계산서_스마트로직_20260318.pdf</td><td>taxadvisor@taxoffice.com</td><td><span class="badge badge-success">전달완료</span></td></tr>
+        <tr><td>03/17 08:00</td><td>2026-W11_주간비용보고서.xlsx</td><td>taxadvisor@taxoffice.com</td><td><span class="badge badge-success">전달완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// MODALS
+// ─────────────────────────────────────────────
+function openAddModal() {
+  const modals = {
+    card: openCardModal,
+    expense: openExpenseModal,
+    tax: openTaxModal,
+    receivable: openTaxModal,
+  };
+  if (modals[currentPage]) modals[currentPage]();
+  else openExpenseModal();
+}
+
+function openExpenseModal() {
+  document.getElementById('modal-title').textContent = '지출결의서 작성';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">신청자</label><input class="form-control" placeholder="이름"></div>
+      <div class="form-group"><label class="form-label">부서</label><input class="form-control" placeholder="부서명"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">날짜</label><input class="form-control" type="date" value="2026-03-22"></div>
+      <div class="form-group"><label class="form-label">금액</label><input class="form-control" type="number" placeholder="원"></div>
+    </div>
+    <div class="form-group"><label class="form-label">카테고리</label>
+      <select class="form-control"><option>접대비</option><option>교통비</option><option>소모품비</option><option>업무식대</option><option>교육훈련비</option><option>기타</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">지출 내용</label><input class="form-control" placeholder="상세 내용 입력"></div>
+    <div class="form-group"><label class="form-label">첨부 파일 (Drive 자동 업로드)</label><input class="form-control" type="file" accept=".pdf,.jpg,.png"></div>
+    <div style="font-size:11px;color:var(--text-muted);margin-top:4px">💡 저장 시 Google Drive에 자동 업로드되고 세무사에게 공유됩니다</div>`;
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function openTaxModal() {
+  document.getElementById('modal-title').textContent = '세금계산서 등록';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">발행일</label><input class="form-control" type="date" value="2026-03-22"></div>
+      <div class="form-group"><label class="form-label">거래처명</label><input class="form-control" placeholder="거래처"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">공급가액</label><input class="form-control" type="number" placeholder="원" oninput="calcTax(this)"></div>
+      <div class="form-group"><label class="form-label">부가세 (10%)</label><input class="form-control" id="tax-amount" placeholder="자동 계산" readonly></div>
+    </div>
+    <div class="form-group"><label class="form-label">총액</label><input class="form-control" id="total-amount" placeholder="자동 계산" readonly></div>
+    <div style="font-size:11px;color:var(--text-muted)">💡 저장 시 Drive 세무자료 폴더에 자동 업로드됩니다</div>`;
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function calcTax(input) {
+  const v = parseInt(input.value)||0;
+  document.getElementById('tax-amount').value = (v*0.1).toLocaleString()+'원';
+  document.getElementById('total-amount').value = (v*1.1).toLocaleString()+'원';
+}
+
+function openCardModal() {
+  document.getElementById('modal-title').textContent = '법인카드 거래 입력';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">카드 소지자</label>
+        <select class="form-control">${store.corporateCards.map(c=>`<option>${c.name}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label class="form-label">거래일</label><input class="form-control" type="date" value="2026-03-22"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">가맹점</label><input class="form-control" placeholder="가맹점명"></div>
+      <div class="form-group"><label class="form-label">금액</label><input class="form-control" type="number" placeholder="원"></div>
+    </div>
+    <div class="form-group"><label class="form-label">카테고리</label>
+      <select class="form-control"><option>업무식대</option><option>교통비</option><option>접대비</option><option>소모품비</option><option>기타</option></select>
+    </div>`;
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+
+function saveItem() {
+  closeModal();
+  showNotif('✅ 저장 완료 · Google Drive에 업로드되었습니다');
+}
+
+// ─────────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────────
+function syncDrive() {
+  showNotif('🔄 Google Drive 동기화 중...');
+  setTimeout(()=>showNotif('✅ Drive 동기화 완료 — 모든 파일 최신 상태'), 1500);
+}
+
+function simulateGenerate(type) {
+  const names = {weekly:'주간 보고서', monthly:'월간 보고서', card:'법인카드 내역', receivable:'미수금 현황 보고서'};
+  showNotif(`📊 ${names[type]||'보고서'} 생성 중...`);
+  setTimeout(()=>showNotif(`✅ ${names[type]||'보고서'} 생성 완료 · Drive에 저장됨`), 1800);
+}
+
+let notifTimer;
+function showNotif(msg) {
+  let el = document.getElementById('notif');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'notif';
+    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid rgba(255,255,255,0.15);padding:10px 20px;border-radius:10px;font-size:13px;color:#eaeaea;z-index:999;white-space:nowrap;transition:opacity 0.3s';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(()=>el.style.opacity='0', 3000);
+}
+
+// ─────────────────────────────────────────────
+// AI CHAT
+// ─────────────────────────────────────────────
+function clearChat() {
+  store.chatHistory = [];
+  document.getElementById('ai-messages').innerHTML = `
+    <div class="msg ai">
+      <div class="msg-role">AI</div>
+      <div class="msg-text">대화가 초기화되었습니다. 무엇을 도와드릴까요?</div>
+    </div>`;
+}
+
+async function sendAI() {
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const msgs = document.getElementById('ai-messages');
+  msgs.innerHTML += `<div class="msg"><div class="msg-role">나</div><div class="msg-text">${text}</div></div>`;
+  msgs.innerHTML += `<div class="msg ai" id="ai-loading"><div class="msg-role">AI</div><div class="msg-text"><div class="loading"><span></span><span></span><span></span></div></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const s = getStats();
+  const systemPrompt = `당신은 경영지원팀 전용 AI 어시스턴트입니다. 다음 실시간 데이터를 기반으로 답변하세요:
+
+현재 재무 현황:
+- 이번 달 총 비용: ${(s.totalExpense/10000).toFixed(0)}만원
+- 미수금 합계: ${(s.receivable/10000).toFixed(0)}만원 (${store.taxInvoices.filter(t=>t.paid<t.total).length}개 거래처)
+- 법인카드 총 사용액: ${(s.cardUsed/10000).toFixed(0)}만원
+- 승인 대기 지출결의: ${store.expenses.filter(e=>e.status==='승인대기').length}건
+
+세금계산서 현황:
+${store.taxInvoices.map(t=>`- ${t.client}: 발행 ${(t.total/10000).toFixed(0)}만원, 수금 ${(t.paid/10000).toFixed(0)}만원, 미수 ${((t.total-t.paid)/10000).toFixed(0)}만원`).join('\n')}
+
+법인카드 현황:
+${store.corporateCards.map(c=>`- ${c.name}: 한도 ${(c.limit/10000).toFixed(0)}만원, 사용 ${(c.used/10000).toFixed(0)}만원 (${Math.round(c.used/c.limit*100)}%)`).join('\n')}
+
+구글 드라이브에 세무사와 파일을 자동 공유합니다. 친절하고 전문적으로 한국어로 답변하세요. 간결하게 답변하되 수치는 정확하게 언급하세요.`;
+
+  store.chatHistory.push({role:'user', content:text});
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: systemPrompt,
+        messages: store.chatHistory.slice(-8)
+      })
+    });
+    const data = await resp.json();
+    const reply = data.content?.find(c=>c.type==='text')?.text || '죄송합니다, 일시적인 오류가 발생했습니다.';
+    store.chatHistory.push({role:'assistant', content:reply});
+    document.getElementById('ai-loading').outerHTML = `<div class="msg ai"><div class="msg-role">AI</div><div class="msg-text">${reply.replace(/\n/g,'<br>')}</div></div>`;
+  } catch(e) {
+    document.getElementById('ai-loading').outerHTML = `<div class="msg ai"><div class="msg-role">AI</div><div class="msg-text">연결 오류가 발생했습니다. 잠시 후 다시 시도해주세요.</div></div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('ai-input').addEventListener('keydown', e => {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendAI(); }
+});
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+showPage('dashboard');
+</script>
+</body>
+</html>
